@@ -596,8 +596,12 @@ class ProdInvariantRswMhnicTest : public ProdInvariantTest {
     if (checkBaseConfigPortsEmpty()) {
       std::vector<PortID> ports =
           getAllPlatformPorts(ensemble.getPlatformPorts());
-      auto switchId = getSw()->getScopeResolver()->scope(ports).switchId();
-      auto asic = getSw()->getHwAsicTable()->getHwAsic(switchId);
+      // initialConfig() runs while the ensemble is being constructed, before
+      // agentEnsemble_ is assigned, so getSw() would dereference a null
+      // ensemble. Use the ensemble passed in instead.
+      auto switchId =
+          ensemble.getSw()->getScopeResolver()->scope(ports).switchId();
+      auto asic = ensemble.getSw()->getHwAsicTable()->getHwAsic(switchId);
       auto config = utility::createProdRswMhnicConfig(
           asic,
           ensemble.getSw()->getPlatformType(),
